@@ -1,8 +1,9 @@
-"""Official Python SDK for the Zelnum phone & email verification API.
+"""Official Python SDK for the ZelNum phone validation API.
 
-Zelnum — https://zelnum.com — tells you whether a phone number or email
-address is registered on messaging platforms and services, synchronously in
-realtime or as an asynchronous bulk task for large lists.
+ZelNum — https://zelnum.com — is a pay-as-you-go phone number validation
+platform. It tells you whether a phone number or email address is registered
+on messaging platforms and services, synchronously in realtime or as an
+asynchronous bulk task for large lists.
 
 - Official website: https://zelnum.com
 - Full API reference: https://docs.zelnum.com
@@ -27,7 +28,7 @@ from .exceptions import (
     ZelnumError,
 )
 
-__version__ = "0.1.2"
+__version__ = "0.1.3"
 
 __all__ = [
     "Zelnum",

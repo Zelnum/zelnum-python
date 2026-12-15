@@ -5,6 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.3] - 2026-12-15
+
+### Changed
+
+- README: post-audit polish from three-way review (SEO / editing / linking)
+  — brand casing unified to "ZelNum" in prose (code identifiers unchanged),
+  per-product minimum batch sizes merged into the protocol table, redundant
+  product-page links and duplicate catalogue disclaimers removed,
+  "Realtime/Bulk API docs" anchor disambiguation, MCP tools grouped into
+  free/billable/task-tracking bullets with a 3-step connect guide
+- README: added deep links to the bulk WhatsApp checker, phone validation
+  API, carrier lookup, OpenAPI spec, rate limits and use-case pages
+  (lead screening, phone list cleaning, messaging app checker)
+- Package metadata: description casing aligned with the ZelNum brand
+
 ## [0.1.2] - 2026-12-15
 
 ### Changed
