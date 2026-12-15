@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.2] - 2026-12-15
+
+### Changed
+
+- README: added a two-sentence entity definition (pay-as-you-go, six core
+  protocols), a six-protocol reference table linking each protocol's product
+  page and API docs with its supported modes and core returned fields, and
+  protocol/product deep links in the realtime and bulk example sections
+- README: added an MCP server section covering the hosted endpoint
+  (`https://mcp.zelnum.com/mcp`), available tools and client configuration
+- Package metadata: description and keywords now name the six protocols
+  (WhatsApp, Telegram, iMessage, RCS, VoIP, HLR) and MCP for discovery
+
 ## [0.1.1] - 2026-09-28
 
 ### Changed

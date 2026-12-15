@@ -3,14 +3,36 @@
 [![Website](https://img.shields.io/badge/website-zelnum.com-blue)](https://zelnum.com)
 [![PyPI version](https://img.shields.io/pypi/v/zelnum.svg)](https://pypi.org/project/zelnum/)
 
-The Python client for [Zelnum](https://zelnum.com), a phone number and email
-verification platform. Check registration on supported services using realtime
-checks or asynchronous bulk tasks. These checks do not, by themselves, prove
-identity, consent to contact, or email deliverability.
+ZelNum is a pay-as-you-go phone number validation platform (no monthly
+subscription — you are charged per check from a prepaid balance) for bulk and
+realtime number checks across six core protocols: WhatsApp, Telegram,
+iMessage, RCS, VoIP line-type detection, and HLR carrier lookup. This
+repository is the official Python SDK and CLI for the ZelNum REST API, and the
+same catalogue is available to AI agents through ZelNum's hosted
+[MCP server](https://docs.zelnum.com/mcp/).
 
-To use this SDK, you need a Zelnum API key. Create an account at
-[zelnum.com](https://zelnum.com), then read the full API reference at
-[docs.zelnum.com](https://docs.zelnum.com).
+These checks do not, by themselves, prove identity, consent to contact, or
+email deliverability. To use the SDK you need a Zelnum API key: create an
+account at [zelnum.com](https://zelnum.com), then read the full API reference
+at [docs.zelnum.com](https://docs.zelnum.com).
+
+## Six core protocols at a glance
+
+| Protocol | Supported modes | Core fields returned | Product page · docs |
+| --- | --- | --- | --- |
+| [WhatsApp number check](https://zelnum.com/whatsapp-number-checker/) | Realtime (single) + Bulk (`waValid`) | WhatsApp registration status (registered / not registered / unknown), E.164-normalized number, format status, duplicate state | [Product page](https://zelnum.com/whatsapp-number-checker/) · [API docs](https://docs.zelnum.com/realtime/) |
+| [Telegram number check](https://zelnum.com/telegram-number-checker/) | Realtime (single) + Bulk (`tgValid`) | Telegram registration status, normalized number, format status, duplicate state | [Product page](https://zelnum.com/telegram-number-checker/) · [API docs](https://docs.zelnum.com/realtime/) |
+| [iMessage check](https://zelnum.com/imessage-checker/) | Bulk (`imessageValid`) | iMessage registration on Apple's network (blue-bubble vs carrier SMS fallback), normalized number | [Product page](https://zelnum.com/imessage-checker/) · [API docs](https://docs.zelnum.com/async-detection/) |
+| [RCS capability check](https://zelnum.com/rcs-checker/) | Bulk (`rcsValid`) | RCS support (can the line use Rich Communication Services), normalized number | [Product page](https://zelnum.com/rcs-checker/) · [API docs](https://docs.zelnum.com/async-detection/) |
+| [VoIP / line-type detection](https://zelnum.com/voip-checker/) | Bulk (`hlr-lookup` line-type workflow) | VoIP vs mobile vs landline classification, serving carrier, country, line type | [Product page](https://zelnum.com/voip-checker/) · [Bulk products](https://docs.zelnum.com/async-detection/products/) |
+| [HLR carrier lookup](https://zelnum.com/hlr-lookup/) | Bulk (`hlr-lookup`) | Network status (valid/invalid), serving carrier with MCC/MNC, country, line type, post-MNP porting state | [Product page](https://zelnum.com/hlr-lookup/) · [API docs](https://docs.zelnum.com/async-detection/) |
+
+Realtime checks quote first and run against 1–10 numeric product IDs in one
+request. Bulk tasks are submitted by product slug with a per-product minimum
+(for example: `waValid` 1,000; `tgValid` 1,000; `rcsValid` 1,000;
+`imessageValid` 2,000; `hlr-lookup` 2,000). The live catalogue at
+[docs.zelnum.com/products/](https://docs.zelnum.com/products/) is the source
+of truth — product IDs, slugs, minimums, and availability can change.
 
 ## Installation and account setup
 
@@ -61,6 +83,11 @@ addresses when an email product is selected. Respect the product's `min_phones`.
 ## Realtime: quote, then execute
 
 Choose a realtime product ID from the catalogue and set `ZELNUM_PRODUCT_ID`.
+For example, the [WhatsApp number check](https://zelnum.com/whatsapp-number-checker/)
+is realtime product `#47` and the
+[Telegram number check](https://zelnum.com/telegram-number-checker/) is `#50`;
+see all IDs on the [realtime products](https://docs.zelnum.com/realtime-products/)
+page or via `client.list_products()`.
 Use a phone number you are authorized to check for `ZELNUM_IDENTIFIER`.
 Set `ZELNUM_IDEMPOTENCY_KEY` to a unique identifier for this logical request,
 and save it before sending. The following example **executes a billable check**.
@@ -100,6 +127,12 @@ python examples/quickstart.py "$ZELNUM_IDENTIFIER" --products "$ZELNUM_PRODUCT_I
 
 Prepare a UTF-8 text file with one real identifier per line (no header), meeting
 the selected product's minimum. Set `ZELNUM_BULK_PRODUCT` to its async slug.
+Common phone-protocol slugs: `waValid` ([WhatsApp](https://zelnum.com/whatsapp-number-checker/)),
+`tgValid` ([Telegram](https://zelnum.com/telegram-number-checker/)),
+`imessageValid` ([iMessage](https://zelnum.com/imessage-checker/)),
+`rcsValid` ([RCS](https://zelnum.com/rcs-checker/)), and `hlr-lookup`
+([HLR carrier lookup](https://zelnum.com/hlr-lookup/) — also the line-type
+workflow behind the [bulk VoIP checker](https://zelnum.com/voip-checker/)).
 The [bulk example](https://github.com/Zelnum/zelnum-python/blob/main/examples/bulk.py)
 supports phone and email lists, validates the product, and quotes first:
 
@@ -142,6 +175,32 @@ and do not support the quote-token parameters. Check the
 `get_task_status(task_id)` reports progress; `get_task_result(task_id)` returns
 result metadata, not the result rows. `download_task_result(task_id)` returns
 bytes and holds the entire download in memory.
+
+## MCP server: use ZelNum from AI agents
+
+ZelNum hosts a public [Model Context Protocol](https://docs.zelnum.com/mcp/)
+server at `https://mcp.zelnum.com/mcp` (Streamable HTTP). Any MCP-compatible
+client — Claude, Cursor, or an IDE coding agent — can list products, check
+balances and prices, run lookups, and retrieve results with the same API key
+and the same prepaid balance. No local packages are required.
+
+Available tools: `list_products` and `get_balance` (read-only, free),
+`quote_realtime_check` (free price quote), `check_realtime` and
+`create_bulk_task` (billable, quote-first: they return a signed
+`quote_token` and only charge when the call is repeated with
+`confirmed=true`), plus `get_task_status` and `get_task_result`.
+Full guide and example prompts: [docs.zelnum.com/mcp/](https://docs.zelnum.com/mcp/).
+
+```json
+{
+  "mcpServers": {
+    "zelnum": {
+      "url": "https://mcp.zelnum.com/mcp",
+      "headers": { "Authorization": "Bearer YOUR_KEY_HERE" }
+    }
+  }
+}
+```
 
 ## Retry safety and error handling
 
@@ -191,7 +250,15 @@ For realtime retries, use `zelnum check ... --idempotency-key YOUR_SAVED_KEY`.
 - [Zelnum official website](https://zelnum.com)
 - [Create an account](https://zelnum.com)
 - [API documentation](https://docs.zelnum.com)
+- [Product catalogue (all modes, IDs and slugs)](https://docs.zelnum.com/products/)
+- [MCP server guide](https://docs.zelnum.com/mcp/)
 - [Pricing](https://zelnum.com/pricing/)
+- [WhatsApp number checker](https://zelnum.com/whatsapp-number-checker/)
+- [Telegram number checker](https://zelnum.com/telegram-number-checker/)
+- [iMessage checker](https://zelnum.com/imessage-checker/)
+- [RCS checker](https://zelnum.com/rcs-checker/)
+- [VoIP checker](https://zelnum.com/voip-checker/)
+- [HLR lookup](https://zelnum.com/hlr-lookup/)
 - [Report an SDK issue](https://github.com/Zelnum/zelnum-python/issues)
 
 ## License

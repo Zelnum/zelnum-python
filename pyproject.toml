@@ -4,8 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "zelnum"
-version = "0.1.1"
-description = "Official Python SDK for the Zelnum phone & email verification API"
+version = "0.1.2"
+description = "Official Python SDK for the Zelnum pay-as-you-go phone verification API — WhatsApp, Telegram, iMessage, RCS, VoIP and HLR checks"
 readme = "README.md"
 requires-python = ">=3.9"
 license = { text = "MIT" }
@@ -13,8 +13,19 @@ authors = [{ name = "Zelnum", email = "support@zelnum.com" }]
 keywords = [
     "phone-verification",
     "phone-number-lookup",
+    "phone-validation",
     "email-verification",
+    "whatsapp-checker",
     "whatsapp-check",
+    "telegram-checker",
+    "imessage-checker",
+    "rcs-checker",
+    "voip-detection",
+    "voip-checker",
+    "hlr-lookup",
+    "carrier-lookup",
+    "line-type-detection",
+    "mcp-server",
     "lead-validation",
     "data-enrichment",
     "fraud-prevention",
